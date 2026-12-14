@@ -1,0 +1,33 @@
+name: Daily draft
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: poetry-bot
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python generate_post.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IG_HANDLE: ${{ vars.IG_HANDLE }}
+      - run: python send_draft.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Save draft, state and history
+        run: |
+          git config user.name "poetry-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add drafts history.json state.json
+          git commit -m "draft $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase
+          git push
