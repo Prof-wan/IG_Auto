@@ -14,7 +14,7 @@ FONT_REG = ROOT / "fonts" / "IMFeENrm28P.ttf"
 FONT_ITA = ROOT / "fonts" / "IMFeENit28P.ttf"
 HISTORY = ROOT / "history.json"
 HANDLE = os.getenv("IG_HANDLE", "@yourhandle")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 W, H = 1080, 1350
 
@@ -132,7 +132,7 @@ def render(data, out_path):
         y += lh
     # handle
     d.text((W/2, H - 90), HANDLE, font=small, fill=(120, 112, 140), anchor="mm")
-    img.save(out_path, "PNG", optimize=True)
+    img.save(out_path, "JPEG", quality=95)  # Instagram publishing wants JPEG
 
 
 # ---------- RUN ----------
@@ -140,12 +140,13 @@ def main():
     history = load_history()
     data = write_poem(history)
     today = datetime.date.today().isoformat()
-    out = ROOT / "output" / today
+    out = ROOT / "drafts" / today
     out.mkdir(parents=True, exist_ok=True)
-    render(data, out / "post.png")
+    render(data, out / "post.jpg")
     caption = f"{data['caption']}\n\n.\n.\n{' '.join(data['hashtags'])}"
     (out / "caption.txt").write_text(caption, encoding="utf-8")
     (out / "post.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+    (ROOT / "state.json").write_text(json.dumps({"date": today, "status": "pending", "attempts": 0, "message_id": None}, indent=2))
     history.append({"date": today, "first_line": data["poem"].split("\n")[0], "title": data["title"]})
     HISTORY.write_text(json.dumps(history, indent=2), encoding="utf-8")
     print(f"Saved -> {out}")
