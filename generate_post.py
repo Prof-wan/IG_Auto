@@ -14,7 +14,7 @@ FONT_REG = ROOT / "fonts" / "IMFeENrm28P.ttf"
 FONT_ITA = ROOT / "fonts" / "IMFeENit28P.ttf"
 HISTORY = ROOT / "history.json"
 HANDLE = os.getenv("IG_HANDLE", "@yourhandle")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 W, H = 1080, 1350
 
